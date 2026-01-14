@@ -1,0 +1,13 @@
+﻿aiogram==3.*
+python-dotenv
+SQLAlchemy
+asyncpg
+openpyxl
+pandas
+# Admin Panel
+fastapi
+uvicorn[standard]
+streamlit
+requests
+pydantic
+python-multipart

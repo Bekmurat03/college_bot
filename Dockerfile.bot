@@ -1,0 +1,32 @@
+# Dockerfile для Telegram Bot
+FROM python:3.11-slim
+
+# Устанавливаем рабочую директорию
+WORKDIR /app
+
+# Устанавливаем системные зависимости
+RUN apt-get update && apt-get install -y \
+    gcc \
+    postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Копируем requirements
+COPY requirements.txt .
+
+# Устанавливаем Python зависимости
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копируем код бота
+COPY bot ./bot
+COPY run.py .
+
+# Создаём непривилегированного пользователя
+RUN useradd -m -u 1000 botuser && chown -R botuser:botuser /app
+USER botuser
+
+# Healthcheck (проверяем что процесс запущен)
+HEALTHCHECK --interval=60s --timeout=10s --start-period=30s --retries=3 \
+    CMD pgrep -f "python run.py" || exit 1
+
+# Запускаем бота
+CMD ["python", "run.py"]

@@ -1,0 +1,33 @@
+# Dockerfile для Streamlit Web Admin
+FROM python:3.11-slim
+
+# Устанавливаем рабочую директорию
+WORKDIR /app
+
+# Устанавливаем системные зависимости
+RUN apt-get update && apt-get install -y \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Копируем requirements
+COPY requirements.txt .
+
+# Устанавливаем Python зависимости
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копируем код web admin
+COPY admin_panel/frontend ./admin_panel/frontend
+
+# Создаём непривилегированного пользователя
+RUN useradd -m -u 1000 webuser && chown -R webuser:webuser /app
+USER webuser
+
+# Открываем порт
+EXPOSE 8501
+
+# Healthcheck
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:8501/_stcore/health || exit 1
+
+# Запускаем Streamlit
+CMD ["streamlit", "run", "admin_panel/frontend/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
