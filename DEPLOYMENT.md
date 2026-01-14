@@ -43,12 +43,27 @@
 # Ubuntu/Debian
 curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
+
+# Добавляем пользователя в группу docker
 sudo usermod -aG docker $USER
+
+# ВАЖНО: Перелогиньтесь для применения изменений!
+# Выйдите из SSH и зайдите снова, или выполните:
+newgrp docker
+
+# Проверка доступа
+docker ps
 
 # Установка Docker Compose
 sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
 sudo chmod +x /usr/local/bin/docker-compose
+
+# Проверка версий
+docker --version
+docker-compose --version
 ```
+
+**⚠️ ВАЖНО**: После `usermod -aG docker` нужно перелогиниться! Иначе будет ошибка `Permission denied`.
 
 ### 2. Клонирование проекта
 
@@ -343,6 +358,27 @@ git checkout <previous_commit>
 ---
 
 ## 🔍 Troubleshooting
+
+### Проблема: Permission denied при запуске Docker
+
+```bash
+# Ошибка:
+# PermissionError: [Errno 13] Permission denied
+# Error while fetching server API version
+
+# Решение:
+sudo usermod -aG docker $USER
+
+# Перелогиньтесь!
+exit
+# Зайдите снова по SSH
+
+# Или обновите группу:
+newgrp docker
+
+# Проверка:
+docker ps  # Должно работать без sudo
+```
 
 ### Проблема: Контейнер не запускается
 
