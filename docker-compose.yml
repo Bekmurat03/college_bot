@@ -32,7 +32,7 @@ services:
     container_name: college_backend
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-college_user}:${POSTGRES_PASSWORD}@host.docker.internal:5432/${POSTGRES_DB:-college_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-college_user}:${POSTGRES_PASSWORD}@host.docker.internal:5432/${POSTGRES_DB:-college_db}
       SECRET_KEY: ${SECRET_KEY}
       ENVIRONMENT: production
     # depends_on:
@@ -47,10 +47,11 @@ services:
     networks:
       - college_network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
       interval: 30s
       timeout: 10s
-      retries: 3
+      retries: 5
+      start_period: 40s
 
   # Telegram Bot
   telegram_bot:
@@ -61,7 +62,7 @@ services:
     restart: unless-stopped
     environment:
       BOT_TOKEN: ${BOT_TOKEN}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-college_user}:${POSTGRES_PASSWORD}@host.docker.internal:5432/${POSTGRES_DB:-college_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-college_user}:${POSTGRES_PASSWORD}@host.docker.internal:5432/${POSTGRES_DB:-college_db}
       ENVIRONMENT: production
     # depends_on:
     #   postgres:
